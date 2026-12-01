@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Codelet — Multi-Language Code Runner",
+  "version": "1.0.0",
+  "description": "Ultra-lightweight local code playground for JavaScript, Python, C++, and Java.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Open Codelet Playground",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "sandbox": {
+    "pages": ["sandbox.html"]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'self';",
+    "sandbox": "sandbox allow-scripts; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:;"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["runtimes/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

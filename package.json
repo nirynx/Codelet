@@ -1,0 +1,38 @@
+{
+  "name": "codelet",
+  "version": "1.0.0",
+  "description": "Ultra-lightweight open-source Chrome/Brave extension for running JavaScript, Python, C++, and Java locally.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@bjorn3/browser_wasi_shim": "^0.4.2",
+    "@codemirror/autocomplete": "^6.20.1",
+    "@codemirror/commands": "^6.10.3",
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/lang-java": "^6.0.2",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.12.3",
+    "@codemirror/search": "^6.6.0",
+    "@codemirror/state": "^6.6.0",
+    "@codemirror/view": "^6.41.0",
+    "@lezer/highlight": "^1.2.3",
+    "@live-codes/java-wasm": "^0.1.0",
+    "@yowasp/clang": "^22.0.0-git20695-13",
+    "pyodide": "^314.0.8"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.37",
+    "esbuild": "^0.28.0",
+    "fake-indexeddb": "^6.2.5",
+    "playwright": "^1.65.1",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.4"
+  }
+}

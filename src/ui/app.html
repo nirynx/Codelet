@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Codelet — Code Runner</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Toolbar -->
+      <header class="toolbar">
+        <div class="toolbar-group">
+          <button id="btn-toggle-sidebar" class="icon-btn" title="Toggle Explorer" aria-label="Toggle Explorer">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="2" y="2.5" width="12" height="11" rx="1" />
+              <line x1="6" y1="2.5" x2="6" y2="13.5" />
+            </svg>
+          </button>
+          <div class="project-control">
+            <select id="project-select" class="select-input" title="Active Project" aria-label="Active Project"></select>
+            <button id="btn-new-project" class="icon-btn" title="New Project" aria-label="New Project">+</button>
+            <button id="btn-delete-project" class="icon-btn danger-hover" title="Delete Project" aria-label="Delete Project">×</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group toolbar-center">
+          <select id="language-select" class="select-input" title="Language" aria-label="Language">
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="cpp">C++</option>
+            <option value="java">Java</option>
+          </select>
+          <select id="entry-select" class="select-input entry-select" title="Entry File" aria-label="Entry File"></select>
+          <button id="btn-run" class="btn btn-primary" title="Run (Ctrl+Enter)">
+            <span class="btn-glyph">▶</span> Run
+          </button>
+          <button id="btn-stop" class="btn btn-danger" disabled title="Stop Execution">
+            <span class="btn-glyph">■</span> Stop
+          </button>
+        </div>
+
+        <div class="toolbar-group toolbar-right">
+          <span id="save-indicator" class="save-indicator" data-state="saved">Saved</span>
+          <button id="btn-theme-toggle" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">◐</button>
+          <button id="btn-settings" class="btn btn-ghost" title="Settings">Settings</button>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <div class="workspace-row">
+        <!-- Left Sidebar: File Explorer -->
+        <aside id="sidebar" class="sidebar">
+          <div class="panel-header">
+            <span class="panel-title">FILES</span>
+            <div class="panel-actions">
+              <button id="btn-new-file" class="icon-btn" title="New File">+File</button>
+              <button id="btn-new-folder" class="icon-btn" title="New Folder">+Dir</button>
+            </div>
+          </div>
+          <div id="file-tree" class="file-tree" role="tree" aria-label="Project Files"></div>
+          <div id="usage-bar" class="usage-bar">0/30 files · 0 B</div>
+        </aside>
+
+        <div id="resizer-v" class="resizer-v" role="separator" aria-orientation="vertical"></div>
+
+        <!-- Center + Bottom -->
+        <main class="main-column">
+          <!-- Tabs -->
+          <div class="tabs-bar" id="tabs-bar" role="tablist"></div>
+
+          <!-- Editor -->
+          <div class="editor-wrap">
+            <div id="editor-container" class="editor-container"></div>
+            <div id="editor-empty" class="editor-empty hidden">
+              <p>No file open.</p>
+              <p class="muted">Select a file from the explorer or create a new one.</p>
+            </div>
+          </div>
+
+          <div id="resizer-h" class="resizer-h" role="separator" aria-orientation="horizontal"></div>
+
+          <!-- Bottom Output Panel -->
+          <section id="console-panel" class="console-panel">
+            <div class="console-header">
+              <div class="console-tabs">
+                <button id="tab-output" class="console-tab active">Output</button>
+                <button id="tab-stdin" class="console-tab">Stdin</button>
+              </div>
+              <div class="console-meta">
+                <span id="timing-bar" class="timing-bar"></span>
+                <span id="exit-badge" class="exit-badge hidden"></span>
+                <button id="btn-clear-console" class="icon-btn" title="Clear Console">Clear</button>
+              </div>
+            </div>
+            <div id="console-output" class="console-output" aria-live="polite"></div>
+            <div id="stdin-container" class="stdin-container hidden">
+              <textarea
+                id="stdin-input"
+                class="stdin-input"
+                placeholder="Standard input (stdin) passed to the program before execution..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Warning / Notification Banner -->
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+          <h2 id="settings-title">Settings</h2>
+          <button id="btn-close-settings" class="icon-btn">×</button>
+        </div>
+        <div class="modal-body settings-grid">
+          <section class="settings-section">
+            <h3>Editor &amp; Appearance</h3>
+            <label class="field">
+              <span>Theme</span>
+              <select id="set-theme" class="select-input">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Default Language</span>
+              <select id="set-default-lang" class="select-input">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="cpp">C++</option>
+                <option value="java">Java</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Editor Font Size (11–20 px)</span>
+              <input id="set-font-size" type="number" min="11" max="20" class="text-input" />
+            </label>
+            <label class="field">
+              <span>Tab Size (2–8 spaces)</span>
+              <input id="set-tab-size" type="number" min="2" max="8" class="text-input" />
+            </label>
+            <label class="field field-check">
+              <input id="set-autosave" type="checkbox" />
+              <span>Autosave changes</span>
+            </label>
+            <label class="field">
+              <span>Autosave Delay (200–5000 ms)</span>
+              <input id="set-autosave-delay" type="number" min="200" max="5000" step="100" class="text-input" />
+            </label>
+          </section>
+
+          <section class="settings-section">
+            <h3>Execution &amp; Safety</h3>
+            <label class="field">
+              <span>Execution Timeout (1000–60000 ms)</span>
+              <input id="set-timeout" type="number" min="1000" max="60000" step="500" class="text-input" />
+            </label>
+            <label class="field">
+              <span>Max Output Size (16–2048 KB)</span>
+              <input id="set-max-output-kb" type="number" min="16" max="2048" step="16" class="text-input" />
+            </label>
+
+            <h3>Project Limits</h3>
+            <label class="field">
+              <span>Max Files per Project (5–100)</span>
+              <input id="set-max-files" type="number" min="5" max="100" class="text-input" />
+            </label>
+            <label class="field">
+              <span>Max Folders per Project (2–30)</span>
+              <input id="set-max-folders" type="number" min="2" max="30" class="text-input" />
+            </label>
+            <label class="field">
+              <span>Max File Size (10–512 KB)</span>
+              <input id="set-max-file-kb" type="number" min="10" max="512" class="text-input" />
+            </label>
+            <label class="field">
+              <span>Max Project Size (100–5120 KB)</span>
+              <input id="set-max-proj-kb" type="number" min="100" max="5120" class="text-input" />
+            </label>
+            <label class="field">
+              <span>Max Lines per File (200–20000)</span>
+              <input id="set-max-lines" type="number" min="200" max="20000" class="text-input" />
+            </label>
+            <label class="field">
+              <span>Max Open Tabs (2–16)</span>
+              <input id="set-max-tabs" type="number" min="2" max="16" class="text-input" />
+            </label>
+          </section>
+
+          <section class="settings-section settings-full">
+            <h3>Runtimes &amp; Storage</h3>
+            <div id="runtime-status-list" class="runtime-status-list"></div>
+            <div class="settings-actions-row">
+              <button id="btn-dispose-runtimes" class="btn btn-ghost">Unload Warm Runtimes</button>
+              <button id="btn-clear-data" class="btn btn-danger">Clear All Project Data</button>
+            </div>
+          </section>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-reset-settings" class="btn btn-ghost">Reset Defaults</button>
+          <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightweight Input / Confirm Modal -->
+    <div id="prompt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-dialog modal-sm">
+        <div class="modal-header">
+          <h2 id="prompt-title">Input</h2>
+          <button id="btn-prompt-close" class="icon-btn">×</button>
+        </div>
+        <form id="prompt-form" class="modal-body">
+          <p id="prompt-message" class="prompt-message"></p>
+          <input id="prompt-input" type="text" class="text-input full-width" autocomplete="off" spellcheck="false" />
+          <div id="prompt-extra" class="prompt-extra hidden">
+            <label class="field">
+              <span>Language</span>
+              <select id="prompt-lang" class="select-input">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="cpp">C++</option>
+                <option value="java">Java</option>
+              </select>
+            </label>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="btn-prompt-cancel" class="btn btn-ghost">Cancel</button>
+            <button type="submit" id="btn-prompt-ok" class="btn btn-primary">Confirm</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sandboxed execution host for JS & Java -->
+    <iframe id="sandbox-frame" src="sandbox.html" class="sandbox-frame" title="Execution Sandbox"></iframe>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
