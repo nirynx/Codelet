@@ -2,7 +2,7 @@
   <img src="icons/icon128.png" alt="Codelet icon" width="72" height="72" />
 </p>
 
-<h1 align="center">Codelet : THe Multi-Language Code Runner Extension</h1>
+<h1 align="center">Codelet : The Multi-Language Code Runner Extension</h1>
 
 Codelet is an open-source Google Chrome and Brave (Manifest V3) extension providing a minimal, fast local playground for writing, organizing, and executing **JavaScript**, **Python**, **C++**, and **Java** entirely inside the browser—no backend servers or external IDEs required.
 
